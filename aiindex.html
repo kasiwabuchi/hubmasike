@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>増毛町 | MASHIKE TOWN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+@charset 'UTF-8';
+
+/* =============================================
+   TOKEN SYSTEM
+   色：深海ネイビー / 砂浜クリーム / 波頭ホワイト / 苔グリーン / 錆朱
+   書体：Oswald（見出し） / Noto Sans JP（本文）
+   シグネチャー：セクション見出しの横に走る細い水平線
+============================================= */
+:root {
+  --navy:     #1a2e3b;
+  --navy-mid: #243545;
+  --cream:    #f5f0e8;
+  --white:    #ffffff;
+  --green:    #4a8c7a;
+  --green-lt: #a8c8b8;
+  --rust:     #b85c38;
+  --sand:     #d4c5a9;
+  --text:     #2c2c2c;
+  --text-lt:  #6b6b6b;
+
+  --oswald: 'Oswald', sans-serif;
+  --noto:   'Noto Sans JP', sans-serif;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius: 2px;
+}
+
+/* =============================================
+   RESET & BASE
+============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--noto);
+  color: var(--text);
+  background: var(--cream);
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { text-decoration: none; color: inherit; }
+
+/* =============================================
+   LOADING
+============================================= */
+#loading {
+  position: fixed;
+  inset: 0;
+  background: var(--navy);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s var(--ease), visibility 0.6s;
+}
+#loading.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loading-inner { text-align: center; }
+
+.loading-jp {
+  display: block;
+  font-family: var(--noto);
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  color: var(--green-lt);
+  letter-spacing: 0.4em;
+  margin-bottom: 0.25rem;
+}
+.loading-en {
+  display: block;
+  font-family: var(--oswald);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  color: var(--white);
+  letter-spacing: 0.2em;
+  font-weight: 300;
+  margin-bottom: 2rem;
+}
+.loading-bar {
+  width: 200px;
+  height: 1px;
+  background: rgba(255,255,255,0.2);
+  margin: 0 auto;
+  overflow: hidden;
+}
+.loading-bar-fill {
+  height: 100%;
+  background: var(--green-lt);
+  width: 0;
+  animation: loadbar 1.6s var(--ease) forwards;
+}
+@keyframes loadbar { to { width: 100%; } }
+
+/* =============================================
+   NAVIGATION
+============================================= */
+#nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  transition: background 0.4s, padding 0.4s;
+}
+#nav.scrolled {
+  background: rgba(26, 46, 59, 0.96);
+  backdrop-filter: blur(8px);
+  padding: 0.75rem 2rem;
+}
+
+.nav-logo {
+  font-family: var(--oswald);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0.15em;
+}
+
+.btn-hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.btn-hamburger span {
+  display: block;
+  width: 26px;
+  height: 1.5px;
+  background: var(--white);
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+#menu-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 99;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+#menu-overlay.active { opacity: 1; visibility: visible; }
+
+#menu-panel {
+  position: fixed;
+  top: 0; right: 0;
+  width: min(360px, 85vw);
+  height: 100vh;
+  background: var(--navy);
+  z-index: 200;
+  padding: 2rem;
+  transform: translateX(100%);
+  transition: transform 0.5s var(--ease);
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+#menu-panel.open { transform: translateX(0); }
+
+#menu-close {
+  align-self: flex-end;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: var(--white);
+  font-size: 1.1rem;
+  width: 2.5rem; height: 2.5rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+#menu-close:hover { background: rgba(255,255,255,0.1); }
+
+.menu-list { list-style: none; }
+.menu-list li { border-bottom: 1px solid rgba(255,255,255,0.08); }
+.menu-list a {
+  display: block;
+  padding: 1rem 0;
+  font-family: var(--oswald);
+  font-size: 1.3rem;
+  font-weight: 300;
+  color: var(--white);
+  letter-spacing: 0.05em;
+  transition: color 0.3s, padding-left 0.3s;
+}
+.menu-list a:hover { color: var(--green-lt); padding-left: 0.5rem; }
+
+.btn-line {
+  display: block;
+  background: #06C755;
+  color: var(--white);
+  text-align: center;
+  padding: 1rem;
+  font-family: var(--noto);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  transition: opacity 0.3s;
+}
+.btn-line:hover { opacity: 0.85; }
+
+/* =============================================
+   COMMON COMPONENTS
+============================================= */
+.section-eyebrow {
+  font-family: var(--oswald);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  color: var(--green);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.section-eyebrow::after {
+  content: '';
+  flex: 1;
+  max-width: 3rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.section-title {
+  font-family: var(--oswald);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--navy);
+}
+
+.btn-primary {
+  display: inline-block;
+  background: var(--navy);
+  color: var(--white);
+  padding: 0.875rem 2rem;
+  font-family: var(--noto);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius);
+  transition: background 0.3s, transform 0.2s;
+}
+.btn-primary:hover { background: var(--green); transform: translateY(-1px); }
+.btn-primary--light { background: var(--white); color: var(--navy); }
+.btn-primary--light:hover { background: var(--cream); }
+
+.btn-ghost {
+  display: inline-block;
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  padding: 0.6rem 1.25rem;
+  font-size: 0.85rem;
+  font-family: var(--noto);
+  border-radius: var(--radius);
+  transition: background 0.3s, color 0.3s;
+}
+.btn-ghost:hover { background: var(--navy); color: var(--white); }
+
+/* reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(2rem);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* =============================================
+   HERO
+============================================= */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  display: flex;
+  align-items: flex-end;
+  padding: 6rem 2rem 4rem;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(26,46,59,0.3) 0%, rgba(26,46,59,0.7) 100%),
+    url('images/IMG_5538.jpeg') center / cover no-repeat;
+  z-index: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  color: var(--white);
+}
+
+.hero-eyebrow {
+  font-family: var(--oswald);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: var(--green-lt);
+  margin-bottom: 0.5rem;
+}
+
+.hero-title {
+  font-family: var(--oswald);
+  font-size: clamp(3.5rem, 12vw, 9rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: var(--white);
+}
+
+.hero-sub {
+  font-family: var(--oswald);
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  color: var(--green-lt);
+  margin-top: 0.5rem;
+}
+
+.hero-desc {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.8);
+  margin-top: 1.25rem;
+  line-height: 1.8;
+}
+
+.hero-scroll {
+  position: absolute;
+  right: 2rem;
+  bottom: 3rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: rgba(255,255,255,0.6);
+}
+.hero-scroll span {
+  font-family: var(--oswald);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+}
+.hero-scroll-line {
+  width: 1px;
+  height: 3rem;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.6), transparent);
+  animation: scrollline 2s ease-in-out infinite;
+}
+@keyframes scrollline {
+  0%, 100% { transform: scaleY(1); opacity: 1; }
+  50% { transform: scaleY(0.5); opacity: 0.5; }
+}
+
+/* =============================================
+   PURPOSE (目的選択)
+============================================= */
+.purpose {
+  background: var(--navy);
+  padding: 5rem 2rem;
+}
+
+.purpose-inner { max-width: 1100px; margin: 0 auto; }
+
+.purpose .section-eyebrow { color: var(--green-lt); }
+.purpose .section-eyebrow::after { background: var(--green-lt); }
+.purpose .section-title { color: var(--white); margin-bottom: 3rem; }
+
+.purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: rgba(255,255,255,0.08);
+}
+
+.purpose-card {
+  background: var(--navy-mid);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: relative;
+  transition: background 0.3s;
+  cursor: pointer;
+}
+.purpose-card:hover { background: var(--green); }
+.purpose-card--line:hover { background: #06C755; }
+
+.purpose-icon {
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+
+.purpose-card h3 {
+  font-family: var(--noto);
+  font-size: 2rem;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.purpose-card p {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.6;
+}
+
+.purpose-arrow {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  font-size: 1.2rem;
+  color: var(--green-lt);
+  transition: transform 0.3s, color 0.3s;
+}
+.purpose-card:hover .purpose-arrow { transform: translateX(4px); color: var(--white); }
+
+/* =============================================
+   ABOUT
+============================================= */
+.about {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.about-image img {
+  width: 100%;
+  height: 50vw;
+  min-height: 280px;
+  max-height: 500px;
+  object-fit: cover;
+}
+
+.about-content {
+  background: var(--white);
+  padding: 3.5rem 2rem;
+}
+
+.about-text {
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--text);
+  margin: 1.5rem 0 2rem;
+}
+
+/* =============================================
+   SPOTS
+============================================= */
+.spots { padding: 5rem 2rem; background: var(--cream); }
+.spots-inner { max-width: 1100px; margin: 0 auto; }
+.spots .section-title { margin-bottom: 2.5rem; }
+
+.spots-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.spot-card {
+  background: var(--white);
+  overflow: hidden;
+  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: 140px 1fr;
+}
+
+.spot-card img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+}
+
+.spot-card-content {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.spot-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  background: var(--navy);
+  color: var(--white);
+  padding: 0.2rem 0.6rem;
+  align-self: flex-start;
+  border-radius: var(--radius);
+}
+
+.spot-card h3 {
+  font-family: var(--noto);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.spot-card p {
+  font-size: 0.82rem;
+  color: var(--text-lt);
+  line-height: 1.7;
+}
+
+/* =============================================
+   GOURMET
+============================================= */
+.gourmet { padding: 5rem 2rem; background: var(--white); }
+.gourmet-inner { max-width: 1100px; margin: 0 auto; }
+.gourmet .section-title { margin-bottom: 0.75rem; }
+
+.gourmet-desc {
+  font-size: 0.9rem;
+  color: var(--text-lt);
+  margin-bottom: 2rem;
+}
+
+.gourmet-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.tab-btn {
+  background: none;
+  border: 1px solid var(--sand);
+  color: var(--text-lt);
+  padding: 0.5rem 1.1rem;
+  font-size: 0.85rem;
+  font-family: var(--noto);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.gourmet-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.gourmet-card {
+  background: var(--cream);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  transition: opacity 0.3s;
+}
+.gourmet-card.hidden { display: none; }
+
+.gourmet-card img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}
+
+.gourmet-card-content {
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.gourmet-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  background: var(--green);
+  color: var(--white);
+  padding: 0.15rem 0.5rem;
+  align-self: flex-start;
+  border-radius: var(--radius);
+}
+
+.gourmet-card h3 {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.gourmet-card p {
+  font-size: 0.8rem;
+  color: var(--text-lt);
+}
+
+/* =============================================
+   SNS
+============================================= */
+.sns { padding: 5rem 2rem; background: var(--cream); }
+.sns-inner { max-width: 1100px; margin: 0 auto; }
+.sns .section-title { margin-bottom: 2.5rem; }
+
+.sns-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.sns-card {
+  background: var(--white);
+  overflow: hidden;
+  border-radius: var(--radius);
+  position: relative;
+  display: block;
+  transition: transform 0.3s;
+}
+.sns-card:hover { transform: translateY(-3px); }
+
+.sns-platform {
+  position: absolute;
+  top: 0.75rem; left: 0.75rem;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 0.7rem;
+  font-family: var(--oswald);
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius);
+}
+
+.sns-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.sns-info {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.sns-info span:first-child {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.sns-info span:last-child {
+  font-size: 0.75rem;
+  color: var(--text-lt);
+}
+
+/* =============================================
+   FURUSATO
+============================================= */
+.furusato {
+  position: relative;
+  padding: 6rem 2rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+.furusato-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(26,46,59,0.85), rgba(26,46,59,0.85)),
+    url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80') center / cover no-repeat;
+  z-index: 0;
+}
+
+.furusato-content {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.furusato-text {
+  color: rgba(255,255,255,0.8);
+  font-size: 0.95rem;
+  line-height: 2;
+  margin: 1.25rem 0 2.5rem;
+}
+
+.furusato-products {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.furusato-item img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.furusato-item p {
+  color: rgba(255,255,255,0.8);
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+/* =============================================
+   LINE CTA
+============================================= */
+.line-cta {
+  background: var(--navy);
+  padding: 4rem 2rem;
+}
+
+.line-cta-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.line-cta-text .section-eyebrow { color: var(--green-lt); }
+.line-cta-text .section-eyebrow::after { background: var(--green-lt); }
+
+.line-cta-text h2 {
+  font-family: var(--oswald);
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  color: var(--white);
+  margin-bottom: 1.5rem;
+}
+
+.line-benefits {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.line-benefits li {
+  color: rgba(255,255,255,0.8);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.btn-line-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: #06C755;
+  color: var(--white);
+  padding: 1.1rem 2rem;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  transition: opacity 0.3s, transform 0.2s;
+}
+.btn-line-large:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.line-note {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.4);
+  text-align: center;
+  margin-top: 0.75rem;
+}
+
+/* =============================================
+   CONTACT
+============================================= */
+.contact { padding: 5rem 2rem; background: var(--cream); }
+.contact-inner { max-width: 1100px; margin: 0 auto; }
+.contact .section-title { margin-bottom: 2.5rem; }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.contact-card {
+  background: var(--white);
+  padding: 2rem;
+  border-left: 3px solid var(--green);
+  border-radius: var(--radius);
+}
+
+.contact-card h3 {
+  font-family: var(--noto);
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.contact-card p {
+  font-size: 0.85rem;
+  color: var(--text-lt);
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+
+/* =============================================
+   FOOTER
+============================================= */
+.footer {
+  background: var(--navy);
+  padding: 3rem 2rem 2rem;
+}
+
+.footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.footer-logo {
+  font-family: var(--oswald);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0.15em;
+}
+
+.footer-nav, .footer-sns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-nav a, .footer-sns a {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.82rem;
+  transition: color 0.3s;
+}
+.footer-nav a:hover, .footer-sns a:hover { color: var(--green-lt); }
+
+.footer-copy {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.3);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 1.5rem;
+}
+
+/* =============================================
+   TABLET+ (640px)
+============================================= */
+@media (min-width: 640px) {
+  .purpose-grid { grid-template-columns: repeat(3, 1fr); }
+  .spots-grid { grid-template-columns: repeat(2, 1fr); }
+  .spot-card { grid-template-columns: 1fr; }
+  .spot-card img { width: 100%; height: 200px; }
+  .gourmet-grid { grid-template-columns: repeat(2, 1fr); }
+  .gourmet-card { grid-template-columns: 1fr; }
+  .gourmet-card img { width: 100%; height: 160px; }
+  .furusato-products { grid-template-columns: repeat(4, 1fr); }
+  .contact-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-cta-inner { flex-direction: row; align-items: center; }
+  .line-cta-text { flex: 1; }
+  .line-cta-btn-wrap { flex-shrink: 0; }
+}
+
+/* =============================================
+   DESKTOP (900px)
+============================================= */
+@media (min-width: 900px) {
+  .about {
+    grid-template-columns: 1fr 1fr;
+    min-height: 70vh;
+  }
+  .about-image img {
+    height: 100%;
+    max-height: none;
+  }
+  .about-content {
+    padding: 6rem 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .spots-grid { grid-template-columns: repeat(4, 1fr); }
+  .spot-card { grid-template-columns: 1fr; }
+
+  .gourmet-grid { grid-template-columns: repeat(3, 1fr); }
+  .gourmet-card { grid-template-columns: 1fr; }
+
+  .sns-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* =============================================
+   REDUCED MOTION
+============================================= */
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .loading-bar-fill { animation: none; width: 100%; }
+  .hero-scroll-line { animation: none; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ローディング -->
+  <div id="loading">
+    <div class="loading-inner">
+      <span class="loading-jp">増毛町</span>
+      <span class="loading-en">MASHIKE</span>
+      <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ナビゲーション -->
+  <nav id="nav">
+    <a href="index.html" class="nav-logo">MASHIKE</a>
+    <button id="menu-open" class="btn-hamburger" aria-label="メニューを開く">
+      <span></span><span></span><span></span>
+    </button>
+    <div id="menu-overlay"></div>
+    <div id="menu-panel">
+      <button id="menu-close" aria-label="メニューを閉じる">✕</button>
+      <ul class="menu-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#sns">SNS</a></li>
+        <li><a href="hotel.html">宿泊予約</a></li>
+        <li><a href="ec.html">オンラインショップ</a></li>
+        <li><a href="#furusato">ふるさと納税</a></li>
+        <li><a href="#contact">お問い合わせ</a></li>
+      </ul>
+      <div class="menu-line-btn">
+        <a href="#" class="btn-line">LINE で最新情報を受け取る</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ヒーロー -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">北海道 · 日本海</p>
+      <h1 class="hero-title">増毛町</h1>
+      <p class="hero-sub">MASHIKE TOWN</p>
+      <p class="hero-desc">歴史が息づく港町。酒蔵と海と山の恵み。</p>
+    </div>
+    <div class="hero-scroll">
+      <span>SCROLL</span>
+      <div class="hero-scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- 目的選択（ファーストアクション） -->
+  <section class="purpose" id="purpose">
+    <div class="purpose-inner">
+      <p class="section-eyebrow">今日は何をしに来ましたか？</p>
+      <h2 class="section-title">WHAT ARE YOU<br>LOOKING FOR?</h2>
+      <div class="purpose-grid">
+        <a href="hotel.html" class="purpose-card">
+          <div class="purpose-icon"></div>
+          <h3>泊まる</h3>
+          <p>増毛町の宿を探す・予約する</p>
+          <span class="purpose-arrow">→</span>
+        </a>
+        <a href="ec.html" class="purpose-card">
+          <div class="purpose-icon"></div>
+          <h3>買う</h3>
+          <p>ウニ・カニ・りんご・地酒</p>
+          <span class="purpose-arrow">→</span>
+        </a>
+        <a href="#spots" class="purpose-card">
+          <div class="purpose-icon"></div>
+          <h3>観光</h3>
+          <p>見どころ・モデルコース</p>
+          <span class="purpose-arrow">→</span>
+        </a>
+        <a href="#furusato" class="purpose-card">
+          <div class="purpose-icon"></div>
+          <h3>ふるさと納税</h3>
+          <p>増毛町を応援する</p>
+          <span class="purpose-arrow">→</span>
+        </a>
+        <a href="#gourmet" class="purpose-card">
+          <div class="purpose-icon"></div>
+          <h3>Instagram</h3>
+          <p>増毛町の魅力を知る</p>
+          <span class="purpose-arrow">→</span>
+        </a>
+        <a href="#" class="purpose-card purpose-card--line">
+          <div class="purpose-icon"></div>
+          <h3>LINE</h3>
+          <p>旬の情報をプッシュ通知で受け取る</p>
+          <span class="purpose-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="about" id="about">
+    <div class="about-image">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="増毛町の風景">
+    </div>
+    <div class="about-content">
+      <p class="section-eyebrow">About Mashike</p>
+      <h2 class="section-title">増毛町について</h2>
+      <p class="about-text">
+        日本海と暑寒別岳に挟まれた、自然豊かな港町。<br>
+        道内最北の酒蔵「国稀酒造」、歴史的レトロ建築、<br>
+        そして海と山の恵みが詰まった食材。<br><br>
+        りんご・もも・たこ・えび・にしん——<br>
+        四季折々の味覚と日本酒の相性は格別です。
+      </p>
+      <a href="https://mashike.jp/kankou/" class="btn-primary">詳しくはこちら</a>
+    </div>
+  </section>
+
+  <!-- 観光スポット -->
+   <section class="sns" id="sns">
+    <div class="sns-inner">
+      <p class="section-eyebrow">Follow Us</p>
+      <h2 class="section-title">SNS</h2>
+      <div class="sns-grid">
+        <a href="#" class="sns-card" target="_blank" rel="noopener">
+          <div class="sns-platform">Instagram</div>
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Instagram">
+          <div class="sns-info">
+            <span>@masiketown</span>
+            <span>フォロワー 7,000人</span>
+          </div>
+        </a>
+        <a href="#" class="sns-card" target="_blank" rel="noopener">
+          <div class="sns-platform">TikTok</div>
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="TikTok">
+          <div class="sns-info">
+            <span>@masiketown</span>
+            <span>動画で魅力を発信中</span>
+          </div>
+        </a>
+        <a href="#" class="sns-card" target="_blank" rel="noopener">
+          <div class="sns-platform">YouTube</div>
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="YouTube">
+          <div class="sns-info">
+            <span>増毛町公式</span>
+            <span>観光動画・イベント</span>
+          </div>
+        </a>
+        <a href="#" class="sns-card sns-card--blog" target="_blank" rel="noopener">
+          <div class="sns-platform">町長ブログ</div>
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="ブログ">
+          <div class="sns-info">
+            <span>毎日更新中</span>
+            <span>増毛町の日常</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+  
+
+  <!-- グルメ -->
+  <section class="gourmet" id="gourmet">
+    <div class="gourmet-inner">
+      <p class="section-eyebrow">shop</p>
+      <h2 class="section-title">オンラインショップ</h2>
+      <p class="gourmet-desc">増毛町内の特産品をカテゴリから探せます。</p>
+      <div class="gourmet-tabs">
+        <button class="tab-btn active" data-tab="all">すべて</button>
+        <button class="tab-btn" data-tab="seafood">海鮮</button>
+        <button class="tab-btn" data-tab="fruit">果物</button>
+        <button class="tab-btn" data-tab="others">その他</button>
+      </div>
+      <div class="gourmet-grid" id="gourmet-grid">
+        <div class="gourmet-card reveal" data-category="seafood">
+          <img src="images/noimage-760x460.png" alt="海鮮料理">
+          <div class="gourmet-card-content">
+            <span class="gourmet-tag">海鮮</span>
+            <h3>（店舗名）</h3>
+            <a href="#" class="btn-ghost">詳細を見る →</a>
+          </div>
+        </div>
+        <div class="gourmet-card reveal" data-category="fruit">
+          <img src="images/noimage-760x460.png" alt="日本酒">
+          <div class="gourmet-card-content">
+            <span class="gourmet-tag">果物</span>
+            <h3>（店舗名）</h3>
+            <a href="#" class="btn-ghost">詳細を見る →</a>
+          </div>
+        </div>
+        <div class="gourmet-card reveal" data-category="others">
+          <img src="images/noimage-760x460.png" alt="カフェ">
+          <div class="gourmet-card-content">
+            <span class="gourmet-tag">その他</span>
+            <h3>（店舗名）</h3>
+            <a href="#" class="btn-ghost">詳細を見る →</a>
+          </div>
+        </div>
+        <div class="gourmet-card reveal" data-category="seafood">
+          <img src="images/noimage-760x460.png" alt="海鮮丼">
+          <div class="gourmet-card-content">
+            <span class="gourmet-tag">海鮮</span>
+            <h3>（店舗名）</h3>
+            <a href="#" class="btn-ghost">詳細を見る →</a>
+          </div>
+        </div>
+        <div class="gourmet-card reveal" data-category="seafood">
+          <img src="images/noimage-760x460.png" alt="魚介">
+          <div class="gourmet-card-content">
+            <span class="gourmet-tag">海鮮</span>
+            <h3>（店舗名）</h3>
+            <a href="#" class="btn-ghost">詳細を見る →</a>
+          </div>
+        </div>
+        <div class="gourmet-card reveal" data-category="fruit">
+          <img src="images/noimage-760x460.png" alt="カフェ">
+          <div class="gourmet-card-content">
+            <span class="gourmet-tag">果物</span>
+            <h3>（店舗名）</h3>
+            <a href="#" class="btn-ghost">詳細を見る →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNS -->
+  
+  <section class="spots" id="spots">
+    <div class="spots-inner">
+      <p class="section-eyebrow">Tourism</p>
+      <h2 class="section-title">観光スポット</h2>
+      <div class="spots-grid">
+        <div class="spot-card reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="国稀酒造">
+          <div class="spot-card-content">
+            <span class="spot-tag">酒造</span>
+            <h3>国稀酒造</h3>
+            <p>道内最北の酒蔵。創業明治15年の歴史ある蔵元。</p>
+          </div>
+        </div>
+        <div class="spot-card reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="レトロ建築">
+          <div class="spot-card-content">
+            <span class="spot-tag">歴史</span>
+            <h3>旧商家丸一本間家</h3>
+            <p>明治時代の繁栄を伝える歴史的建造物。</p>
+          </div>
+        </div>
+        <div class="spot-card reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="果物狩り">
+          <div class="spot-card-content">
+            <span class="spot-tag">体験</span>
+            <h3>果物狩り</h3>
+            <p>りんご・もも・ぶどう。季節の摘み取り体験。</p>
+          </div>
+        </div>
+        <div class="spot-card reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="自然">
+          <div class="spot-card-content">
+            <span class="spot-tag">自然</span>
+            <h3>暑寒別天売焼尻国定公園</h3>
+            <p>雄大な自然とキャンプ・トレッキング。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ふるさと納税 -->
+  <section class="furusato" id="furusato">
+    <div class="furusato-bg"></div>
+    <div class="furusato-content">
+      <p class="section-eyebrow" style="color:#a8c8b8">Furusato Nozei</p>
+      <h2 class="section-title" style="color:#fff">ふるさと納税</h2>
+      <p class="furusato-text">増毛町を応援したい方へ。<br>税額控除を活用しながら、増毛の特産品をお届けします。</p>
+      <div class="furusato-products">
+        <div class="furusato-item reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="特産品">
+          <p>増毛産うに</p>
+        </div>
+        <div class="furusato-item reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="特産品">
+          <p>増毛りんご</p>
+        </div>
+        <div class="furusato-item reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="特産品">
+          <p>国稀 純米酒</p>
+        </div>
+        <div class="furusato-item reveal">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="特産品">
+          <p>増毛産えび</p>
+        </div>
+      </div>
+      <a href="#" class="btn-primary btn-primary--light">ふるさと納税サイトへ →</a>
+    </div>
+  </section>
+
+  <!-- LINE CTA -->
+  <section class="line-cta">
+    <div class="line-cta-inner">
+      <div class="line-cta-text">
+        <p class="section-eyebrow">旬の情報を逃さない</p>
+        <h2>LINE 公式アカウント</h2>
+        <ul class="line-benefits">
+          <li>・ ウニ漁解禁のお知らせ</li>
+          <li>・ りんご収穫・直売情報</li>
+          <li>・ 酒まつり先行予約</li>
+          <li>・ お得な宿泊プラン</li>
+        </ul>
+      </div>
+      <div class="line-cta-btn-wrap">
+        <a href="#" class="btn-line-large">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+          LINE で友だち追加
+        </a>
+        <p class="line-note">登録無料・いつでも退会できます</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- お問い合わせ -->
+  <section class="contact" id="contact">
+    <div class="contact-inner">
+      <p class="section-eyebrow">Contact</p>
+      <h2 class="section-title">お問い合わせ</h2>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>増毛町観光協会</h3>
+          <p>観光・宿泊に関するお問い合わせ</p>
+          <a href="tel:000-0000-0000" class="btn-ghost">📞 000-0000-0000</a>
+        </div>
+        <div class="contact-card">
+          <h3>増毛町役場</h3>
+          <p>行政・移住に関するお問い合わせ</p>
+          <a href="tel:000-0000-0000" class="btn-ghost">📞 000-0000-0000</a>
+        </div>
+        <div class="contact-card">
+          <h3>オンラインフォーム</h3>
+          <p>24時間受付・お気軽にどうぞ</p>
+          <a href="#" class="btn-ghost">メールで問い合わせる →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">MASHIKE</div>
+      <nav class="footer-nav">
+        <a href="hotel.html">宿泊予約</a>
+        <a href="ec.html">オンラインショップ</a>
+        <a href="#furusato">ふるさと納税</a>
+        <a href="#sns">SNS</a>
+        <a href="#contact">お問い合わせ</a>
+      </nav>
+      <div class="footer-sns">
+        <a href="#" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" target="_blank" rel="noopener">TikTok</a>
+        <a href="#" target="_blank" rel="noopener">YouTube</a>
+        <a href="#" target="_blank" rel="noopener">LINE</a>
+      </div>
+      <p class="footer-copy">© 2025 増毛町観光協会</p>
+    </div>
+  </footer>
+
+  <script>
+/* =============================================
+   LOADING
+============================================= */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loading').classList.add('hidden');
+  }, 1800);
+});
+
+/* =============================================
+   NAV: スクロールで背景追加
+============================================= */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* =============================================
+   スライドメニュー
+============================================= */
+const menuOpen    = document.getElementById('menu-open');
+const menuClose   = document.getElementById('menu-close');
+const menuPanel   = document.getElementById('menu-panel');
+const menuOverlay = document.getElementById('menu-overlay');
+
+function openMenu() {
+  menuPanel.classList.add('open');
+  menuOverlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMenu() {
+  menuPanel.classList.remove('open');
+  menuOverlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+menuOpen.addEventListener('click', openMenu);
+menuClose.addEventListener('click', closeMenu);
+menuOverlay.addEventListener('click', closeMenu);
+
+// メニュー内リンクをクリックしたら閉じる
+document.querySelectorAll('.menu-list a').forEach(link => {
+  link.addEventListener('click', closeMenu);
+});
+
+/* =============================================
+   スクロール reveal アニメーション
+============================================= */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      // 連続する要素は少し間を空けて表示
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, i * 80);
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* =============================================
+   グルメ タブフィルター
+============================================= */
+const tabBtns   = document.querySelectorAll('.tab-btn');
+const gourmetCards = document.querySelectorAll('.gourmet-card');
+
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    // active 切り替え
+    tabBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const selected = btn.dataset.tab;
+
+    gourmetCards.forEach(card => {
+      if (selected === 'all' || card.dataset.category === selected) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  });
+});
+
+/* =============================================
+   スムーズスクロール（ナビリンク）
+============================================= */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', (e) => {
+    const targetId = anchor.getAttribute('href');
+    if (targetId === '#') return;
+    const target = document.querySelector(targetId);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+</script>
+</body>
+</html>
